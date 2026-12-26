@@ -8,6 +8,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  statuses: write
 
 concurrency:
   group: translation-${{ github.event.issue.number }}
@@ -47,6 +48,7 @@ jobs:
           git add --all
           git commit --author "$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>" --file "$RUNNER_TEMP/title.txt"
           git push --force origin "$BRANCH"
+          bash scripts/report-check.sh
           URL=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // ""')
           if [ -z "$URL" ]; then
             URL=$(gh pr create --base main --head "$BRANCH" --title "$(cat "$RUNNER_TEMP/title.txt")" --body-file "$RUNNER_TEMP/pull-request.md")

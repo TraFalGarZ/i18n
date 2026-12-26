@@ -1,4 +1,4 @@
-import { expectedKeys, type Messages, sortMessages } from "../src/messages.ts";
+import { baseKey, expectedKeys, findProblems, type Messages, sortMessages } from "../src/messages.ts";
 import { PROJECTS } from "../src/projects.ts";
 import { readMessages, translatedLanguages, writeMessages } from "./files.ts";
 
@@ -11,7 +11,9 @@ for (const { id, source } of PROJECTS) {
 	writeMessages(id, "en", english);
 
 	for (const language of translatedLanguages(id)) {
-		const messages = readMessages(id, language);
-		writeMessages(id, language, sortMessages(messages, expectedKeys(english, language), false));
+		const messages = sortMessages(readMessages(id, language), expectedKeys(english, language), false);
+		const broken = new Set(findProblems(language, messages, english).map(({ key }) => baseKey(key)));
+		const working = Object.entries(messages).filter(([key]) => !broken.has(key) && !broken.has(baseKey(key)));
+		writeMessages(id, language, Object.fromEntries(working));
 	}
 }
