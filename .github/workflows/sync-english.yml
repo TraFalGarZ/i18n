@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
 
 concurrency:
@@ -23,6 +24,8 @@ jobs:
           bun-version-file: ".bun-version"
       - run: bun scripts/sync-english.ts
       - name: Commit changes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "English texts are up to date."
@@ -32,5 +35,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --all --message "chore: sync English texts from the extension"
           git push
+          # A push made with this token does not start other workflows.
+          gh workflow run pages.yml --ref main
       - name: Check translations
         run: bun scripts/check.ts

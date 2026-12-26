@@ -19,3 +19,7 @@ jobs:
         with:
           bun-version-file: ".bun-version"
       - run: bun scripts/check.ts
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
