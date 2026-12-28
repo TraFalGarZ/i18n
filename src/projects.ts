@@ -43,6 +43,7 @@ export const PROJECTS: Project[] = [
 			stats: "Enhancer in numbers",
 			account: "For streamers",
 			faq: "Frequently asked questions",
+			chatters: "Twitch chat count page",
 		},
 		groups: {
 			"hero.install": "Install buttons",
